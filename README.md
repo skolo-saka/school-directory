@@ -63,6 +63,17 @@ docker stop school-directory-test
 | Node.js (search API handler) | 22 or later (CI tests 24) |
 | Releases | The latest `0.x` release; see [SECURITY.md](SECURITY.md) |
 
+## Try the importer with a fictional national masterlist
+
+Generate a deterministic CSV containing 20,000 fictional schools across all nine provinces:
+
+```sh
+python examples/make_fictional_masterlist.py private/fictional.csv
+python school_directory.py --file private/fictional.csv --release 2099-Q1 --source-url https://www.education.gov.za/fictional.csv
+```
+
+Expect 20,000 records, nine provinces (2,222 or 2,223 each), 20,000 `OPEN` statuses and 20,000 `primary` levels, with no skipped types. The source URL and release are fictional placeholders; the local file is not official DBE data. No download or database is needed. Do not add `--database`, `--apply`, `--bootstrap` or `--output-sql`. The generator refuses to overwrite an existing file. Keep all generated CSVs under ignored `private/`; never commit them or use them for real imports.
+
 ## Try the importer against the real source
 
 ```sh

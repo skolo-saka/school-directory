@@ -45,6 +45,28 @@ def workbook(formula=False, extra_sheet=False, doctype=False):
 
 
 class ImporterTests(unittest.TestCase):
+    def test_fictional_masterlist_generator(self):
+        from tempfile import TemporaryDirectory
+        from examples.make_fictional_masterlist import write_masterlist
+
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / 'fictional.csv'
+            write_masterlist(path, 9)
+            data = path.read_bytes()
+            with path.open(encoding='utf-8', newline='') as source:
+                reader = csv.DictReader(source)
+                self.assertEqual(reader.fieldnames, HEADERS)
+                self.assertTrue(all(not r['Email'] and not r['Addressee'] for r in reader))
+            rows, skipped = sd.parse(data)
+            self.assertEqual(len(rows), 9)
+            self.assertEqual(skipped, {})
+            self.assertEqual({r['province'] for r in rows}, set(sd.PROVINCES.values()))
+            self.assertEqual([r['emis_number'] for r in rows], [f'9000{i:05d}' for i in range(1, 10)])
+            self.assertTrue(all(r['name'].startswith('Fictional School ') for r in rows))
+            with self.assertRaises(FileExistsError):
+                write_masterlist(path, 9)
+            self.assertEqual(path.read_bytes(), data)
+
     def test_public_field_allowlist_and_province_alias(self):
         rows, skipped = sd.parse(csv_data(ROW))
         self.assertEqual(rows[0]['province'], 'Gauteng')
