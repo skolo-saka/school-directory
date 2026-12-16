@@ -4,6 +4,7 @@ All notable changes are listed here. Versions follow [semantic versioning](https
 
 ## Unreleased
 
+- Fictional national masterlist generator and dry-run example.
 - Contributor documentation: quick start, supported versions, operations guide, maintainers, release process, issue forms and pull-request template.
 - A release workflow that tests a version tag and creates its GitHub release.
 
